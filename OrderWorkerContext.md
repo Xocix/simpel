@@ -28,5 +28,13 @@ Find the Root Cause: Why did the worker use the old price even though the databa
 #### Bonus: Brief written answers to the Cloud Architecture questions below
 
 - **Bonus 1**: If we scale to 500+ instances of this worker, how do we protect our RDS database from connection exhaustion?
+
+If we scale to 500+ instances, the problem is that each worker would try to maintain its own connection pool which would overwhelm the database. To solve this I was looking for a middleman service that AWS has and I found **RDS Proxy**.
+
 - **Bonus 2**: If a message fails to process due to an error, how should we handle it to prevent it from blocking the rest of the queue?
+
+We can set up a max number of retries for a message and if it's exceeded move it to a **dead letter queue** in SQS. This works similar to the AzureServiceBus which also has the dead letter queue.
+
 - **Bonus 3**: How do we ensure a customer isn't charged twice if S3/SQS delivers the same message more than once?
+
+To prevent double charging the processing logic must be **idempotent**. We can check the **order status** before processing. If it's in status Finished we can exit the logic since we know it has been processed. An alternative is to create a table for processed messages and make it so that each message has a **unique id**. When processing a message if we find that that id exists in the processed table, we can exit the logic.

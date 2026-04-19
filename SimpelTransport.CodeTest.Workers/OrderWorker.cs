@@ -13,6 +13,7 @@ public class OrderWorker(IMessageQueue queue, IServiceScopeFactory serviceScopeF
 
             if (message == null)
             {
+                Console.WriteLine("There are no messages");
                 continue;
             }
 

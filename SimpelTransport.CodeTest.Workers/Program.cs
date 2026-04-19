@@ -8,7 +8,8 @@ using SimpelTransport.CodeTest.Workers;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddDbContext<MyDbContext>(options => options.UseInMemoryDatabase("TestDb"), ServiceLifetime.Scoped);
-builder.Services.AddSingleton<IMessageQueue, MockQueue>();
+builder.Services.AddSingleton<IMessageQueue, MockChannelQueue>();
+//builder.Services.AddSingleton<IMessageQueue, MockQueue>();
 builder.Services.AddHostedService<OrderWorker>();
 
 var host = builder.Build();
@@ -24,7 +25,9 @@ using (var scope = host.Services.CreateScope())
     db.Orders.Add(order);
     db.SaveChanges();
 
-    await queue.SendMessageAsync(new OrderMessageDto(order.Id));
+    //await queue.SendMessageAsync(new OrderMessageDto(order.Id));
+
+    _ = Task.Delay(5000).ContinueWith(async t => await queue.SendMessageAsync(new OrderMessageDto(order.Id)));
 }
 
 var optionsBuilder = new DbContextOptionsBuilder<MyDbContext>();
